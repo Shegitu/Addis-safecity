@@ -1,0 +1,382 @@
+// Addis SafeCity - PostgreSQL (Neon) schema
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // pooled connection (runtime)
+  directUrl = env("DIRECT_URL")   // direct connection (migrations)
+}
+
+enum Role {
+  RESIDENT
+  ADMIN
+  TEAM
+  AUTHORITY
+}
+
+enum IncidentStatus {
+  SUBMITTED
+  UNDER_VERIFICATION
+  VERIFIED
+  ASSIGNED
+  RESPONDING
+  RESOLVED
+  REJECTED
+  UNABLE_TO_RESOLVE
+  REOPENED
+  CANCELLED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+  AUDIO
+}
+
+enum MediaOrigin {
+  REPORT
+  EVIDENCE
+}
+
+enum AssignmentStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  RESPONDING
+  ON_HOLD
+  RESOLVED
+  UNABLE_TO_RESOLVE
+  CANCELLED
+}
+
+enum TeamType {
+  FIRE
+  POLICE
+  MEDICAL
+  TRAFFIC
+  FLOOD
+  INFRASTRUCTURE
+  WASTE
+  OTHER
+}
+
+model User {
+  id                 String   @id @default(uuid())
+  name               String
+  email              String   @unique
+  phone              String?
+  passwordHash       String
+  role               Role     @default(RESIDENT)
+  isActive           Boolean  @default(true)
+  failedLogins       Int      @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  deletedAt          DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  preference         UserPreference?
+  teamMemberships    TeamMember[]
+  incidents          Incident[]           @relation("Reporter")
+  statusChanges      IncidentStatusHistory[]
+  assignmentsMade    IncidentAssignment[] @relation("AssignedBy")
+  notes              IncidentNote[]
+  notifications      Notification[]
+  pushSubscriptions  PushSubscription[]
+  auditLogs          AuditLog[]
+  chatMessages       ChatMessage[]
+
+  @@index([role])
+  @@index([isActive])
+}
+
+model UserPreference {
+  id                 String  @id @default(uuid())
+  userId             String  @unique
+  language           String  @default("en")
+  theme              String  @default("system") // light | dark | system
+  highContrast       Boolean @default(false)
+  fontScale          Int     @default(100)      // percent
+  emailNotifications Boolean @default(false)
+  smsNotifications   Boolean @default(false)
+  updatedAt          DateTime @updatedAt
+
+  user               User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SupportedLanguage {
+  code       String  @id // en, am, om, ti
+  name       String
+  nativeName String
+  dir        String  @default("ltr")
+  isActive   Boolean @default(true)
+}
+
+model ResponseTeam {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  type        TeamType
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  members     TeamMember[]
+  assignments IncidentAssignment[]
+  routes      RoutingRule[]
+
+  @@index([type])
+}
+
+model TeamMember {
+  id        String   @id @default(uuid())
+  userId    String
+  teamId    String
+  createdAt DateTime @default(now())
+
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  team      ResponseTeam @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, teamId])
+  @@index([teamId])
+}
+
+model IncidentCategory {
+  id              String   @id @default(uuid())
+  key             String   @unique
+  nameEn          String
+  nameAm          String?
+  nameOm          String?
+  nameTi          String?
+  color           String   @default("#64748B")
+  icon            String   @default("alert-triangle")
+  defaultPriority Priority @default(MEDIUM)
+  isEmergency     Boolean  @default(false)
+  isActive        Boolean  @default(true)
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  incidents       Incident[]
+  routes          RoutingRule[]
+}
+
+// Configurable automatic routing: which teams handle which category (lowest order = primary suggestion)
+model RoutingRule {
+  id         String @id @default(uuid())
+  categoryId String
+  teamId     String
+  sortOrder  Int    @default(0)
+
+  category   IncidentCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  team       ResponseTeam     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, teamId])
+  @@index([categoryId])
+}
+
+model Incident {
+  id              String         @id @default(uuid())
+  referenceCode   String         @unique
+  title           String
+  description     String         @db.Text
+  categoryId      String
+  status          IncidentStatus @default(SUBMITTED)
+  priority        Priority       @default(MEDIUM)
+  latitude        Float
+  longitude       Float
+  locationSource  String         @default("GPS") // GPS | MANUAL
+  accuracyM       Float?
+  address         String?
+  neighborhood    String?
+  occurredAt      DateTime
+  reporterId      String?
+  anonymous       Boolean        @default(false) // hide identity from response teams / authority
+  language        String         @default("en")
+  duplicateOfId   String?
+  isDemo          Boolean        @default(false)
+  verifiedAt      DateTime?
+  firstResponseAt DateTime?
+  resolvedAt      DateTime?
+  anonymizedAt    DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  category        IncidentCategory @relation(fields: [categoryId], references: [id])
+  reporter        User?            @relation("Reporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  duplicateOf     Incident?        @relation("Duplicates", fields: [duplicateOfId], references: [id], onDelete: SetNull)
+  duplicates      Incident[]       @relation("Duplicates")
+  media           IncidentMedia[]
+  history         IncidentStatusHistory[]
+  assignments     IncidentAssignment[]
+  notes           IncidentNote[]
+  notifications   Notification[]
+
+  @@index([status])
+  @@index([categoryId])
+  @@index([reporterId])
+  @@index([createdAt])
+  @@index([neighborhood])
+  @@index([latitude, longitude])
+  @@index([status, createdAt])
+}
+
+model IncidentMedia {
+  id           String      @id @default(uuid())
+  incidentId   String
+  noteId       String?
+  kind         MediaKind
+  origin       MediaOrigin @default(REPORT)
+  storageKey   String      @unique
+  mimeType     String
+  sizeBytes    Int
+  originalName String?
+  uploadedById String?
+  createdAt    DateTime    @default(now())
+
+  incident     Incident     @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  note         IncidentNote? @relation(fields: [noteId], references: [id], onDelete: SetNull)
+
+  @@index([incidentId])
+}
+
+model IncidentStatusHistory {
+  id         String          @id @default(uuid())
+  incidentId String
+  fromStatus IncidentStatus?
+  toStatus   IncidentStatus
+  changedById String?
+  note       String?
+  createdAt  DateTime        @default(now())
+
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  changedBy  User?    @relation(fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([incidentId, createdAt])
+}
+
+model IncidentAssignment {
+  id            String           @id @default(uuid())
+  incidentId    String
+  teamId        String
+  assignedById  String?
+  status        AssignmentStatus @default(PENDING)
+  declineReason String?
+  respondedAt   DateTime?
+  startedAt     DateTime?
+  completedAt   DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  incident      Incident     @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  team          ResponseTeam @relation(fields: [teamId], references: [id])
+  assignedBy    User?        @relation("AssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  @@index([incidentId])
+  @@index([teamId, status])
+}
+
+model IncidentNote {
+  id         String   @id @default(uuid())
+  incidentId String
+  authorId   String?
+  authorRole Role
+  teamId     String?
+  body       String   @db.Text
+  isPublic   Boolean  @default(false) // visible to the reporting resident
+  createdAt  DateTime @default(now())
+
+  incident   Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  author     User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  media      IncidentMedia[]
+
+  @@index([incidentId, createdAt])
+}
+
+model Notification {
+  id         String    @id @default(uuid())
+  userId     String
+  type       String    // translated on the client with params
+  params     Json      @default("{}")
+  incidentId String?
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  incident   Incident? @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+}
+
+model PushSubscription {
+  id        String   @id @default(uuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Only written when CHAT_HISTORY_ENABLED=true
+model ChatMessage {
+  id        String   @id @default(uuid())
+  userId    String?
+  sessionId String
+  role      String
+  content   String   @db.Text
+  language  String   @default("en")
+  createdAt DateTime @default(now())
+
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([sessionId, createdAt])
+}
+
+model FAQ {
+  id          String   @id @default(uuid())
+  questionEn  String
+  answerEn    String   @db.Text
+  questionAm  String?
+  answerAm    String?  @db.Text
+  questionOm  String?
+  answerOm    String?  @db.Text
+  questionTi  String?
+  answerTi    String?  @db.Text
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  action    String
+  entity    String?
+  entityId  String?
+  meta      Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+  @@index([userId])
+}
