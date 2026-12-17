@@ -1,13 +1,18 @@
+
 // Seeds languages, categories, response teams, routing rules, FAQs, demo accounts
 // and (optionally) clearly-labelled SAMPLE incidents.
+
 import 'dotenv/config';
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
+
 const generated = !process.env.SEED_PASSWORD;
-const PASSWORD = process.env.SEED_PASSWORD || `Sc-${crypto.randomBytes(6).toString('hex')}9`;
+const PASSWORD =
+  process.env.SEED_PASSWORD ||
+  `Sc-${crypto.randomBytes(6).toString('hex')}9`;
 
 const languages = [
   { code: 'en', name: 'English', nativeName: 'English', dir: 'ltr' },
@@ -17,17 +22,101 @@ const languages = [
 ];
 
 const categories = [
-  { key: 'fire', color: '#DC2626', icon: 'flame', p: 'CRITICAL', em: true, en: 'Fire emergencies', am: 'የእሳት አደጋ', om: 'Balaa ibiddaa', ti: 'ናይ ሓዊ ሓደጋ', teams: ['FIRE'] },
-  { key: 'flooding', color: '#0284C7', icon: 'waves', p: 'HIGH', em: true, en: 'Flooding and drainage problems', am: 'ጎርፍና የፍሳሽ ችግሮች', om: 'Lolaa fi rakkoo ujummoo bishaanii', ti: 'ጎርፍን ናይ ፍሳሽ ጸገማትን', teams: ['FLOOD', 'INFRASTRUCTURE'] },
-  { key: 'road-accident', color: '#C2410C', icon: 'car', p: 'HIGH', em: true, en: 'Road accidents', am: 'የመንገድ አደጋዎች', om: 'Balaa daandii', ti: 'ናይ መንገዲ ሓደጋታት', teams: ['POLICE', 'MEDICAL', 'TRAFFIC'] },
-  { key: 'traffic', color: '#D97706', icon: 'traffic-cone', p: 'MEDIUM', en: 'Traffic congestion and road blockages', am: 'የትራፊክ መጨናነቅና የመንገድ መዘጋት', om: 'Wal-qabsiisa tiraafikaa fi cufamuu daandii', ti: 'መጥለቅለቕ ትራፊክን ምዕጻው መንገዲን', teams: ['TRAFFIC'] },
-  { key: 'collapse', color: '#92400E', icon: 'building-2', p: 'CRITICAL', em: true, en: 'Building collapse and other disasters', am: 'የሕንጻ መደርመስና ሌሎች አደጋዎች', om: 'Diigamuu caasaa fi balaa biroo', ti: 'ምፍራስ ህንጻን ካልኦት ሓደጋታትን', teams: ['FLOOD', 'FIRE', 'MEDICAL'] },
-  { key: 'medical', color: '#E11D48', icon: 'heart-pulse', p: 'CRITICAL', em: true, en: 'Medical emergencies', am: 'የሕክምና አስቸኳይ ሁኔታዎች', om: 'Haala hatattama yaalaa', ti: 'ናይ ሕክምና ህጹጽ ኩነታት', teams: ['MEDICAL'] },
-  { key: 'pothole', color: '#78716C', icon: 'construction', p: 'MEDIUM', en: 'Damaged roads and potholes', am: 'የተበላሹ መንገዶችና ጉድጓዶች', om: 'Daandii miidhamee fi boolla', ti: 'ዝተበላሹ መንገድን ጉድጓድን', teams: ['INFRASTRUCTURE'] },
-  { key: 'streetlight', color: '#CA8A04', icon: 'lightbulb-off', p: 'LOW', en: 'Broken streetlights', am: 'የተበላሹ የመንገድ መብራቶች', om: 'Ibsa daandii cabe', ti: 'ዝተበላሹ መብራህቲ መንገዲ', teams: ['INFRASTRUCTURE'] },
-  { key: 'waste', color: '#65A30D', icon: 'trash-2', p: 'LOW', en: 'Solid waste and overflowing bins', am: 'ደረቅ ቆሻሻና የሞሉ ማጠራቀሚያዎች', om: 'Kosii cimaa fi qabduu kosii guutame', ti: 'ድርቂ ጎሓፍን ዝመልአ ኮንቴነራትን', teams: ['WASTE'] },
-  { key: 'pollution', color: '#7C3AED', icon: 'wind', p: 'MEDIUM', en: 'Environmental pollution', am: 'የአካባቢ ብክለት', om: 'Faalama naannoo', ti: 'ናይ ከባቢ ብክለት', teams: ['WASTE', 'INFRASTRUCTURE'] },
-  { key: 'other', color: '#64748B', icon: 'wrench', p: 'LOW', en: 'Other public infrastructure problems', am: 'ሌሎች የሕዝብ መሠረተ ልማት ችግሮች', om: 'Rakkoolee bu\'uuraalee uummataa biroo', ti: 'ካልኦት ናይ ህዝባዊ መሰረተ ልማት ጸገማት', teams: ['INFRASTRUCTURE'] },
+  {
+    key: 'fire', color: '#DC2626', icon: 'flame',
+    p: 'CRITICAL', em: true,
+    en: 'Fire emergencies', am: 'የእሳት አደጋ',
+    om: 'Balaa ibiddaa', ti: 'ናይ ሓዊ ሓደጋ',
+    teams: ['FIRE'],
+  },
+  {
+    key: 'flooding', color: '#0284C7', icon: 'waves',
+    p: 'HIGH', em: true,
+    en: 'Flooding and drainage problems',
+    am: 'ጎርፍና የፍሳሽ ችግሮች',
+    om: 'Lolaa fi rakkoo ujummoo bishaanii',
+    ti: 'ጎርፍን ናይ ፍሳሽ ጸገማትን',
+    teams: ['FLOOD', 'INFRASTRUCTURE'],
+  },
+  {
+    key: 'road-accident', color: '#C2410C', icon: 'car',
+    p: 'HIGH', em: true,
+    en: 'Road accidents', am: 'የመንገድ አደጋዎች',
+    om: 'Balaa daandii', ti: 'ናይ መንገዲ ሓደጋታት',
+    teams: ['POLICE', 'MEDICAL', 'TRAFFIC'],
+  },
+  {
+    key: 'traffic', color: '#D97706', icon: 'traffic-cone',
+    p: 'MEDIUM',
+    en: 'Traffic congestion and road blockages',
+    am: 'የትራፊክ መጨናነቅና የመንገድ መዘጋት',
+    om: 'Wal-qabsiisa tiraafikaa fi cufamuu daandii',
+    ti: 'መጥለቅለቕ ትራፊክን ምዕጻው መንገዲን',
+    teams: ['TRAFFIC'],
+  },
+  {
+    key: 'collapse', color: '#92400E', icon: 'building-2',
+    p: 'CRITICAL', em: true,
+    en: 'Building collapse and other disasters',
+    am: 'የሕንጻ መደርመስና ሌሎች አደጋዎች',
+    om: 'Diigamuu caasaa fi balaa biroo',
+    ti: 'ምፍራስ ህንጻን ካልኦት ሓደጋታትን',
+    teams: ['FLOOD', 'FIRE', 'MEDICAL'],
+  },
+  {
+    key: 'medical', color: '#E11D48', icon: 'heart-pulse',
+    p: 'CRITICAL', em: true,
+    en: 'Medical emergencies',
+    am: 'የሕክምና አስቸኳይ ሁኔታዎች',
+    om: 'Haala hatattama yaalaa',
+    ti: 'ናይ ሕክምና ህጹጽ ኩነታት',
+    teams: ['MEDICAL'],
+  },
+  {
+    key: 'pothole', color: '#78716C', icon: 'construction',
+    p: 'MEDIUM',
+    en: 'Damaged roads and potholes',
+    am: 'የተበላሹ መንገዶችና ጉድጓዶች',
+    om: 'Daandii miidhamee fi boolla',
+    ti: 'ዝተበላሹ መንገድን ጉድጓድን',
+    teams: ['INFRASTRUCTURE'],
+  },
+  {
+    key: 'streetlight', color: '#CA8A04', icon: 'lightbulb-off',
+    p: 'LOW',
+    en: 'Broken streetlights',
+    am: 'የተበላሹ የመንገድ መብራቶች',
+    om: 'Ibsa daandii cabe',
+    ti: 'ዝተበላሹ መብራህቲ መንገዲ',
+    teams: ['INFRASTRUCTURE'],
+  },
+  {
+    key: 'waste', color: '#65A30D', icon: 'trash-2',
+    p: 'LOW',
+    en: 'Solid waste and overflowing bins',
+    am: 'ደረቅ ቆሻሻና የሞሉ ማጠራቀሚያዎች',
+    om: 'Kosii cimaa fi qabduu kosii guutame',
+    ti: 'ድርቂ ጎሓፍን ዝመልአ ኮንቴነራትን',
+    teams: ['WASTE'],
+  },
+  {
+    key: 'pollution', color: '#7C3AED', icon: 'wind',
+    p: 'MEDIUM',
+    en: 'Environmental pollution',
+    am: 'የአካባቢ ብክለት',
+    om: 'Faalama naannoo',
+    ti: 'ናይ ከባቢ ብክለት',
+    teams: ['WASTE', 'INFRASTRUCTURE'],
+  },
+  {
+    key: 'other', color: '#64748B', icon: 'wrench',
+    p: 'LOW',
+    en: 'Other public infrastructure problems',
+    am: 'ሌሎች የሕዝብ መሠረተ ልማት ችግሮች',
+    om: 'Rakkoolee bu\'uuraalee uummataa biroo',
+    ti: 'ካልኦት ናይ ህዝባዊ መሰረተ ልማት ጸገማት',
+    teams: ['INFRASTRUCTURE'],
+  },
 ];
 
 const teams = [
@@ -138,96 +227,303 @@ const demo = [
   { k: 'waste', n: 'Kirkos', lat: 9.0058, lng: 38.7631, s: 'SUBMITTED', t: 'Bin overflowing again' },
 ];
 
-const STEPS = ['SUBMITTED', 'UNDER_VERIFICATION', 'VERIFIED', 'ASSIGNED', 'RESPONDING', 'RESOLVED'];
-const rc = () => `ASC-DEMO-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+const STEPS = [
+  'SUBMITTED',
+  'UNDER_VERIFICATION',
+  'VERIFIED',
+  'ASSIGNED',
+  'RESPONDING',
+  'RESOLVED',
+];
+
+const rc = () =>
+  `ASC-DEMO-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 
 async function main() {
   console.log('Seeding Addis SafeCity...');
+
+  // Hash the password once and use it for all demo accounts.
   const hash = await bcrypt.hash(PASSWORD, 12);
 
-  for (const l of languages) await prisma.supportedLanguage.upsert({ where: { code: l.code }, update: {}, create: l });
-
-  const teamByType = {};
-  for (const t of teams) {
-    const row = await prisma.responseTeam.upsert({ where: { name: t.name }, update: {}, create: { name: t.name, type: t.type, description: `${t.name} (demo team account)` } });
-    teamByType[t.type] = row;
-    const u = await prisma.user.upsert({
-      where: { email: t.email }, update: {},
-      create: { name: `${t.name} (demo)`, email: t.email, passwordHash: hash, role: 'TEAM', preference: { create: {} } },
+  // Languages
+  for (const l of languages) {
+    await prisma.supportedLanguage.upsert({
+      where: { code: l.code },
+      update: {},
+      create: l,
     });
-    await prisma.teamMember.upsert({ where: { userId_teamId: { userId: u.id, teamId: row.id } }, update: {}, create: { userId: u.id, teamId: row.id } });
   }
 
+  // Response teams and team accounts
+  const teamByType = {};
+
+  for (const t of teams) {
+    const row = await prisma.responseTeam.upsert({
+      where: { name: t.name },
+      update: {},
+      create: {
+        name: t.name,
+        type: t.type,
+        description: `${t.name} (demo team account)`,
+      },
+    });
+
+    teamByType[t.type] = row;
+
+    // IMPORTANT: update existing team-account passwords too.
+    const u = await prisma.user.upsert({
+      where: { email: t.email },
+      update: {
+        passwordHash: hash,
+        name: `${t.name} (demo)`,
+        role: 'TEAM',
+      },
+      create: {
+        name: `${t.name} (demo)`,
+        email: t.email,
+        passwordHash: hash,
+        role: 'TEAM',
+        preference: { create: {} },
+      },
+    });
+
+    await prisma.teamMember.upsert({
+      where: {
+        userId_teamId: {
+          userId: u.id,
+          teamId: row.id,
+        },
+      },
+      update: {},
+      create: {
+        userId: u.id,
+        teamId: row.id,
+      },
+    });
+  }
+
+  // Incident categories and routing rules
   const catByKey = {};
   let order = 0;
+
   for (const c of categories) {
     const row = await prisma.incidentCategory.upsert({
-      where: { key: c.key }, update: {},
-      create: { key: c.key, nameEn: c.en, nameAm: c.am, nameOm: c.om, nameTi: c.ti, color: c.color, icon: c.icon, defaultPriority: c.p, isEmergency: Boolean(c.em), sortOrder: order++ },
+      where: { key: c.key },
+      update: {},
+      create: {
+        key: c.key,
+        nameEn: c.en,
+        nameAm: c.am,
+        nameOm: c.om,
+        nameTi: c.ti,
+        color: c.color,
+        icon: c.icon,
+        defaultPriority: c.p,
+        isEmergency: Boolean(c.em),
+        sortOrder: order++,
+      },
     });
+
     catByKey[c.key] = row;
+
     for (const [i, type] of c.teams.entries()) {
       await prisma.routingRule.upsert({
-        where: { categoryId_teamId: { categoryId: row.id, teamId: teamByType[type].id } },
-        update: {}, create: { categoryId: row.id, teamId: teamByType[type].id, sortOrder: i },
+        where: {
+          categoryId_teamId: {
+            categoryId: row.id,
+            teamId: teamByType[type].id,
+          },
+        },
+        update: {},
+        create: {
+          categoryId: row.id,
+          teamId: teamByType[type].id,
+          sortOrder: i,
+        },
       });
     }
   }
 
+  // Admin, authority and resident demo accounts
   const people = [
-    { name: 'SafeCity Administrator (demo)', email: 'admin@safecity.example', role: 'ADMIN' },
-    { name: 'City Authority Officer (demo)', email: 'authority@safecity.example', role: 'AUTHORITY' },
-    { name: 'Demo Resident', email: 'resident@safecity.example', role: 'RESIDENT' },
+    {
+      name: 'SafeCity Administrator (demo)',
+      email: 'admin@safecity.example',
+      role: 'ADMIN',
+    },
+    {
+      name: 'City Authority Officer (demo)',
+      email: 'authority@safecity.example',
+      role: 'AUTHORITY',
+    },
+    {
+      name: 'Demo Resident',
+      email: 'resident@safecity.example',
+      role: 'RESIDENT',
+    },
   ];
+
   const users = {};
+
   for (const p of people) {
-    users[p.role] = await prisma.user.upsert({ where: { email: p.email }, update: {}, create: { ...p, passwordHash: hash, preference: { create: {} } } });
+    // IMPORTANT: update existing account password hashes.
+    users[p.role] = await prisma.user.upsert({
+      where: { email: p.email },
+      update: {
+        passwordHash: hash,
+        name: p.name,
+        role: p.role,
+      },
+      create: {
+        ...p,
+        passwordHash: hash,
+        preference: { create: {} },
+      },
+    });
   }
 
+  // FAQs
   if ((await prisma.fAQ.count()) === 0) {
-    await prisma.fAQ.createMany({ data: faqs.map((f, i) => ({ ...f, sortOrder: i })) });
+    await prisma.fAQ.createMany({
+      data: faqs.map((f, i) => ({
+        ...f,
+        sortOrder: i,
+      })),
+    });
   }
 
-  if (process.env.SEED_DEMO_INCIDENTS !== 'false' && (await prisma.incident.count({ where: { isDemo: true } })) === 0) {
+  // Sample incidents
+  if (
+    process.env.SEED_DEMO_INCIDENTS !== 'false' &&
+    (await prisma.incident.count({ where: { isDemo: true } })) === 0
+  ) {
     const admin = users.ADMIN;
+
     for (const [i, d] of demo.entries()) {
       const cat = catByKey[d.k];
       const created = new Date(Date.now() - (i + 1) * 5 * 3600_000);
+
       const inc = await prisma.incident.create({
         data: {
-          referenceCode: rc(), title: `[SAMPLE] ${d.t}`,
-          description: 'SAMPLE / SIMULATED DATA for demonstration only. This is not a real incident.',
-          categoryId: cat.id, status: d.s, priority: cat.defaultPriority, latitude: d.lat, longitude: d.lng,
-          locationSource: 'MANUAL', neighborhood: d.n, address: `${d.n}, Addis Ababa (sample location)`,
-          occurredAt: created, reporterId: users.RESIDENT.id, isDemo: true, createdAt: created,
-          verifiedAt: ['VERIFIED', 'ASSIGNED', 'RESPONDING', 'RESOLVED', 'UNABLE_TO_RESOLVE'].includes(d.s) ? new Date(created.getTime() + 40 * 60_000) : null,
-          firstResponseAt: ['RESPONDING', 'RESOLVED'].includes(d.s) ? new Date(created.getTime() + 120 * 60_000) : null,
-          resolvedAt: d.s === 'RESOLVED' ? new Date(created.getTime() + 240 * 60_000) : null,
+          referenceCode: rc(),
+          title: `[SAMPLE] ${d.t}`,
+          description:
+            'SAMPLE / SIMULATED DATA for demonstration only. This is not a real incident.',
+          categoryId: cat.id,
+          status: d.s,
+          priority: cat.defaultPriority,
+          latitude: d.lat,
+          longitude: d.lng,
+          locationSource: 'MANUAL',
+          neighborhood: d.n,
+          address: `${d.n}, Addis Ababa (sample location)`,
+          occurredAt: created,
+          reporterId: users.RESIDENT.id,
+          isDemo: true,
+          createdAt: created,
+          verifiedAt: [
+            'VERIFIED',
+            'ASSIGNED',
+            'RESPONDING',
+            'RESOLVED',
+            'UNABLE_TO_RESOLVE',
+          ].includes(d.s)
+            ? new Date(created.getTime() + 40 * 60_000)
+            : null,
+          firstResponseAt: ['RESPONDING', 'RESOLVED'].includes(d.s)
+            ? new Date(created.getTime() + 120 * 60_000)
+            : null,
+          resolvedAt:
+            d.s === 'RESOLVED'
+              ? new Date(created.getTime() + 240 * 60_000)
+              : null,
         },
       });
-      const path = d.s === 'REJECTED' ? ['SUBMITTED', 'UNDER_VERIFICATION', 'REJECTED'] : d.s === 'UNABLE_TO_RESOLVE' ? ['SUBMITTED', 'VERIFIED', 'ASSIGNED', 'UNABLE_TO_RESOLVE'] : STEPS.slice(0, STEPS.indexOf(d.s) + 1);
+
+      const path =
+        d.s === 'REJECTED'
+          ? ['SUBMITTED', 'UNDER_VERIFICATION', 'REJECTED']
+          : d.s === 'UNABLE_TO_RESOLVE'
+            ? ['SUBMITTED', 'VERIFIED', 'ASSIGNED', 'UNABLE_TO_RESOLVE']
+            : STEPS.slice(0, STEPS.indexOf(d.s) + 1);
+
       let prev = null;
+
       for (const [j, st] of path.entries()) {
-        await prisma.incidentStatusHistory.create({ data: { incidentId: inc.id, fromStatus: prev, toStatus: st, changedById: j === 0 ? users.RESIDENT.id : admin.id, createdAt: new Date(created.getTime() + j * 30 * 60_000) } });
+        await prisma.incidentStatusHistory.create({
+          data: {
+            incidentId: inc.id,
+            fromStatus: prev,
+            toStatus: st,
+            changedById: j === 0 ? users.RESIDENT.id : admin.id,
+            createdAt: new Date(created.getTime() + j * 30 * 60_000),
+          },
+        });
+
         prev = st;
       }
-      if (['ASSIGNED', 'RESPONDING', 'RESOLVED', 'UNABLE_TO_RESOLVE'].includes(d.s)) {
-        const rule = await prisma.routingRule.findFirst({ where: { categoryId: cat.id }, orderBy: { sortOrder: 'asc' } });
-        const status = { ASSIGNED: 'PENDING', RESPONDING: 'RESPONDING', RESOLVED: 'RESOLVED', UNABLE_TO_RESOLVE: 'UNABLE_TO_RESOLVE' }[d.s];
+
+      if (
+        ['ASSIGNED', 'RESPONDING', 'RESOLVED', 'UNABLE_TO_RESOLVE'].includes(
+          d.s,
+        )
+      ) {
+        const rule = await prisma.routingRule.findFirst({
+          where: { categoryId: cat.id },
+          orderBy: { sortOrder: 'asc' },
+        });
+
+        const status = {
+          ASSIGNED: 'PENDING',
+          RESPONDING: 'RESPONDING',
+          RESOLVED: 'RESOLVED',
+          UNABLE_TO_RESOLVE: 'UNABLE_TO_RESOLVE',
+        }[d.s];
+
         await prisma.incidentAssignment.create({
-          data: { incidentId: inc.id, teamId: rule.teamId, assignedById: admin.id, status, createdAt: new Date(created.getTime() + 60 * 60_000), respondedAt: status === 'PENDING' ? null : new Date(created.getTime() + 90 * 60_000), completedAt: ['RESOLVED', 'UNABLE_TO_RESOLVE'].includes(status) ? new Date(created.getTime() + 240 * 60_000) : null },
+          data: {
+            incidentId: inc.id,
+            teamId: rule.teamId,
+            assignedById: admin.id,
+            status,
+            createdAt: new Date(created.getTime() + 60 * 60_000),
+            respondedAt:
+              status === 'PENDING'
+                ? null
+                : new Date(created.getTime() + 90 * 60_000),
+            completedAt: ['RESOLVED', 'UNABLE_TO_RESOLVE'].includes(status)
+              ? new Date(created.getTime() + 240 * 60_000)
+              : null,
+          },
         });
       }
     }
   }
 
+  // Login details output
   console.log('\nDone. Demo accounts (all use the same password):');
   console.log('  admin@safecity.example       (Administrator)');
   console.log('  authority@safecity.example   (City Authority)');
   console.log('  resident@safecity.example    (Resident)');
-  teams.forEach((t) => console.log(`  ${t.email.padEnd(32)}(${t.name})`));
-  console.log(`\nPassword: ${PASSWORD}${generated ? '   <-- generated, shown only now. Save it.' : ''}`);
-  console.log('\nChange or delete these accounts before any real deployment.\n');
+
+  teams.forEach((t) =>
+    console.log(`  ${t.email.padEnd(32)}(${t.name})`),
+  );
+
+  console.log(
+    `\nPassword: ${PASSWORD}${
+      generated ? '   <-- generated, shown only now. Save it.' : ''
+    }`,
+  );
+
+  console.log(
+    '\nChange or delete these accounts before any real deployment.\n',
+  );
 }
 
-main().catch((e) => { console.error(e); process.exit(1); }).finally(() => prisma.$disconnect());
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(() => prisma.$disconnect());
