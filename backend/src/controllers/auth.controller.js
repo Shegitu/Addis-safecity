@@ -12,7 +12,7 @@ const password = z.string().min(8, 'At least 8 characters').max(100)
 
 export const registerSchema = z.object({
   name: z.string().trim().min(2).max(80),
-  email: z.string().trim().toLowerCase().email().max(120),
+  email: z.string().trim().toLowerCase().email().max(120).optional(),
   phone: z.string().trim().regex(/^[+\d][\d\s-]{6,18}$/, 'Invalid phone number').optional().or(z.literal('').transform(() => undefined)),
   password,
   language: z.enum(LANGS).default('en'),
@@ -55,8 +55,14 @@ export const register = asyncHandler(async (req, res) => {
 });
 
 export const login = asyncHandler(async (req, res) => {
-  const { email, password: pw } = req.body;
-  const user = await prisma.user.findUnique({ where: { email }, include: { preference: true, teamMemberships: { select: { teamId: true } } } });
+  const { identifier, password: pw } = req.body;
+const where = identifier.includes('@')
+  ? { email: identifier }
+  : { phone: identifier.replace(/[\s-]/g, '') };
+const user = await prisma.user.findUnique({
+  where,
+  include: { preference: true, teamMemberships: { select: { teamId: true } } },
+});
   const generic = new ApiError(401, 'Incorrect email or password', 'BAD_CREDENTIALS');
 
   if (!user || user.deletedAt) { await bcrypt.compare(pw, DUMMY_HASH); throw generic; }

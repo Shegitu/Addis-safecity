@@ -26,11 +26,29 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('sc:unauthorized', onUnauth);
   }, [prefs]);
 
-  const login = useCallback(async (email, password) => accept(await post('/auth/login', { email, password })), [accept]);
-  const register = useCallback(async (data) => accept(await post('/auth/register', { ...data, language: prefs.language })), [accept, prefs.language]);
-  const logout = useCallback(async () => { await post('/auth/logout').catch(() => {}); setUser(null); prefs.clearAuth(); }, [prefs]);
+  // Login with email OR phone (the backend expects the field name "identifier")
+  const login = useCallback(
+    async (identifier, password) => accept(await post('/auth/login', { identifier, password })),
+    [accept],
+  );
+
+  // This was missing from your file
+  const register = useCallback(
+    async (data) => accept(await post('/auth/register', { ...data, language: prefs.language })),
+    [accept, prefs.language],
+  );
+
+  const logout = useCallback(async () => {
+    await post('/auth/logout').catch(() => {});
+    setUser(null);
+    prefs.clearAuth();
+  }, [prefs]);
+
   const refresh = useCallback(() => get('/auth/me').then(accept), [accept]);
 
-  const value = useMemo(() => ({ user, loading, login, register, logout, refresh }), [user, loading, login, register, logout, refresh]);
+  const value = useMemo(
+    () => ({ user, loading, login, register, logout, refresh }),
+    [user, loading, login, register, logout, refresh],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

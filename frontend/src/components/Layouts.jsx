@@ -114,7 +114,7 @@ export function AppLayout() {
             <button className="btn btn-secondary w-full" onClick={async () => { await logout(); navigate('/'); }}><LogOut className="h-5 w-5" aria-hidden="true" />{t('nav.logout')}</button>
           </div>
         </aside>
-        <main id="main" tabIndex={-1} className="min-w-0 flex-1 p-4 outline-none sm:p-6">
+        <main id="main" tabIndex={-1} className="page-enter min-w-0 flex-1 p-4 outline-none sm:p-6">
           <div className="mx-auto max-w-6xl"><Outlet context={{ config }} /></div>
         </main>
       </div>
@@ -144,7 +144,7 @@ export function PublicLayout() {
           </div>
         </div>
       </header>
-      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none"><Outlet context={{ config }} /></main>
+      <main id="main" tabIndex={-1} className="page-enter mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none sm:px-6"><Outlet context={{ config }} /></main>
       <footer className="border-t border-line px-4 py-6 text-center text-sm text-muted">
         <p>{t('app.name')} · {t('app.tagline')}</p>
         <p className="mt-1">{t('emergency.notDispatch')}</p>
