@@ -22,8 +22,8 @@ function UserForm({ user, teams, onClose, onSaved }) {
   async function submit(e) {
     e.preventDefault(); setErr(''); setErrs({});
     try {
-      if (isNew) await post('/admin/users', { name: f.name, email: f.email, phone: f.phone || null, password: f.password, role: f.role, teamIds: f.role === 'TEAM' ? f.teamIds : [] });
-      else await patch(`/admin/users/${user.id}`, { name: f.name, phone: f.phone || null, role: f.role, isActive: f.isActive, teamIds: f.role === 'TEAM' ? f.teamIds : [], ...(f.password ? { newPassword: f.password } : {}) });
+      if (isNew) await post('/admin/users', { name: f.name, email: f.email || undefined, phone: f.phone, password: f.password, role: f.role, teamIds: f.role === 'TEAM' ? f.teamIds : [] });
+      else await patch(`/admin/users/${user.id}`, { name: f.name, phone: f.phone, role: f.role, isActive: f.isActive, teamIds: f.role === 'TEAM' ? f.teamIds : [], ...(f.password ? { newPassword: f.password } : {}) });
       toast.success(t('common.saved')); onSaved();
     } catch (e2) { setErrs(fieldErrors(e2)); setErr(errorMessage(e2)); }
   }
@@ -32,8 +32,8 @@ function UserForm({ user, teams, onClose, onSaved }) {
       <form className="space-y-4" onSubmit={submit}>
         {err && <p className="err" role="alert">{err}</p>}
         <Field label={t('common.name')} required error={errs.name}>{(a) => <input className="field" required value={f.name} onChange={set('name')} {...a} />}</Field>
-        <Field label={t('common.email')} required error={errs.email}>{(a) => <input className="field" type="email" required disabled={!isNew} value={f.email} onChange={set('email')} {...a} />}</Field>
-        <Field label={t('common.phone')} optional error={errs.phone}>{(a) => <input className="field" type="tel" value={f.phone} onChange={set('phone')} {...a} />}</Field>
+        <Field label={t('common.email')} optional error={errs.email}>{(a) => <input className="field" type="email" disabled={!isNew} value={f.email} onChange={set('email')} {...a} />}</Field>
+<Field label={t('common.phone')} required error={errs.phone}>{(a) => <input className="field" type="tel" required value={f.phone} onChange={set('phone')} {...a} />}</Field>
         <Field label={isNew ? t('common.password') : t('admin.resetPassword')} required={isNew} optional={!isNew} help={t('auth.passwordHint')} error={errs.password || errs.newPassword}>{(a) => <input className="field" type="password" autoComplete="new-password" required={isNew} value={f.password} onChange={set('password')} {...a} />}</Field>
         <Field label={t('common.role')}>{(a) => <select className="field" value={f.role} onChange={set('role')} {...a}>{ROLES.map((r) => <option key={r} value={r}>{t(`roles.${r}`)}</option>)}</select>}</Field>
         {f.role === 'TEAM' && (
@@ -72,7 +72,7 @@ export default function Users() {
             <thead><tr className="border-b border-line">{['common.name', 'common.email', 'common.role', 'common.status', 'nav.teams', ''].map((k, i) => <th key={i} scope="col" className="p-3 text-start">{k && t(k)}</th>)}</tr></thead>
             <tbody>{data.data.map((u) => (
               <tr key={u.id} className="border-b border-line last:border-0">
-                <td className="p-3 font-bold">{u.name}</td><td className="p-3">{u.email}</td><td className="p-3"><RoleBadge role={u.role} /></td>
+                <td className="p-3">{u.email || u.phone || '–'}</td>
                 <td className="p-3">{u.isActive ? t('common.active') : t('common.inactive')}<p className="text-xs text-muted">{u.lastLoginAt && formatDate(u.lastLoginAt, i18n.language)}</p></td>
                 <td className="p-3">{u.teams.map((x) => x.name).join(', ') || '–'}</td>
                 <td className="p-3 text-end"><button className="btn btn-secondary !min-h-0 py-1.5" onClick={() => setEdit(u)} disabled={u.id === me.id && false}>{t('common.edit')}</button></td>

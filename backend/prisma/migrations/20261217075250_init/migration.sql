@@ -23,7 +23,7 @@ CREATE TYPE "TeamType" AS ENUM ('FIRE', 'POLICE', 'MEDICAL', 'TRAFFIC', 'FLOOD',
 CREATE TABLE "User" (
     "id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
-    "email" TEXT NOT NULL,
+    "email" TEXT,                                   -- CHANGED: was NOT NULL (email is optional)
     "phone" TEXT,
     "passwordHash" TEXT NOT NULL,
     "role" "Role" NOT NULL DEFAULT 'RESIDENT',
@@ -282,6 +282,9 @@ CREATE TABLE "AuditLog" (
 
 -- CreateIndex
 CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
+
+-- CreateIndex  (CHANGED: new, phone must be unique)
+CREATE UNIQUE INDEX "User_phone_key" ON "User"("phone");
 
 -- CreateIndex
 CREATE INDEX "User_role_idx" ON "User"("role");

@@ -50,3 +50,11 @@ export function toCsv(rows, columns) {
 }
 
 export const num = (v) => (v === null || v === undefined ? null : Number(v));
+// Canonical phone format so the same number always compares equal (and can be unique).
+// "0912 345 678" / "251912345678" / "+251 91 234 5678"  ->  "+251912345678"
+export function normalizePhone(input) {
+  let p = String(input ?? '').replace(/[\s-]/g, '');
+  if (/^0[79]\d{8}$/.test(p)) p = `+251${p.slice(1)}`;
+  else if (/^251[79]\d{8}$/.test(p)) p = `+${p}`;
+  return p;
+}

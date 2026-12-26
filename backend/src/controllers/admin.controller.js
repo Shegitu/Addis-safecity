@@ -1,13 +1,14 @@
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { prisma } from '../config/db.js';
-import { ApiError, asyncHandler, ok } from '../utils/helpers.js';
+import { ApiError, asyncHandler, ok, normalizePhone } from '../utils/helpers.js';
 import { audit } from '../utils/audit.js';
 
 const LANGS = ['en', 'am', 'om', 'ti'];
 const pw = z.string().min(8).max(100).regex(/[A-Za-z]/).regex(/\d/);
 const optStr = (n) => z.string().trim().max(n).nullable().optional();
-
+const phoneField = z.string().trim().transform(normalizePhone)
+  .refine((v) => /^\+?\d{7,15}$/.test(v), 'Invalid phone number');
 // ---------------- Users ----------------
 export const userListSchema = z.object({
   q: z.string().max(100).optional(),
@@ -34,8 +35,8 @@ export const listUsers = asyncHandler(async (req, res) => {
 
 export const createUserSchema = z.object({
   name: z.string().trim().min(2).max(80),
-  email: z.string().trim().toLowerCase().email(),
-  phone: optStr(30),
+   email: z.string().trim().toLowerCase().email().optional().or(z.literal('').transform(() => undefined)),
+  phone: phoneField,
   password: pw,
   role: z.enum(['RESIDENT', 'ADMIN', 'TEAM', 'AUTHORITY']),
   teamIds: z.array(z.string().uuid()).default([]),
@@ -52,7 +53,7 @@ export const createUser = asyncHandler(async (req, res) => {
 
 export const updateUserSchema = z.object({
   name: z.string().trim().min(2).max(80).optional(),
-  phone: optStr(30),
+    phone: phoneField.optional(),
   role: z.enum(['RESIDENT', 'ADMIN', 'TEAM', 'AUTHORITY']).optional(),
   isActive: z.boolean().optional(),
   teamIds: z.array(z.string().uuid()).optional(),

@@ -38,10 +38,10 @@ export default function Settings() {
       <PageHeader title={t('settings.title')}><RoleBadge role={user.role} /></PageHeader>
 
       <Card title={t('settings.profile')}>
-        <form className="space-y-4" onSubmit={wrap('profile', async () => { await patch('/auth/me', { name: profile.name, phone: profile.phone || null }); await refresh(); })}>
+        <form className="space-y-4" onSubmit={wrap('profile', async () => { await patch('/auth/me', { name: profile.name, phone: profile.phone }); })}>
           <Field label={t('common.name')} required>{(a) => <input className="field" value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} {...a} />}</Field>
-          <Field label={t('common.email')}>{(a) => <input className="field" value={user.email} disabled {...a} />}</Field>
-          <Field label={t('common.phone')} optional>{(a) => <input className="field" type="tel" value={profile.phone} onChange={(e) => setProfile({ ...profile, phone: e.target.value })} {...a} />}</Field>
+          <Field label={t('common.email')}>{(a) => <input className="field" value={user.email || ''} disabled {...a} />}</Field>
+          <Field label={t('common.phone')} required>{(a) => <input className="field" type="tel" required value={profile.phone} onChange={(e) => setProfile({ ...profile, phone: e.target.value })} {...a} />}</Field>
           {err.profile && <p className="err" role="alert">{err.profile}</p>}
           <button className="btn btn-primary">{t('common.save')}</button>
         </form>

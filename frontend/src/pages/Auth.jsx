@@ -21,7 +21,7 @@ export function Login() {
   const { user, login } = useAuth();
   const nav = useNavigate();
   const loc = useLocation();
-  const [f, setF] = useState({ email: '', password: '' });
+  const [f, setF] = useState({ identifier: '', password: '' });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   if (user) return <Navigate to={homePath(user.role)} replace />;
@@ -30,7 +30,7 @@ export function Login() {
     e.preventDefault();
     setBusy(true); setErr('');
     try {
-      const u = await login(f.email, f.password);
+      const u = await login(f.identifier.trim(), f.password);
       nav(loc.state?.from || homePath(u.role), { replace: true });
     } catch (e2) { setErr(errorMessage(e2)); } finally { setBusy(false); }
   }
@@ -39,8 +39,8 @@ export function Login() {
       <h1 className="mb-6 text-3xl font-bold">{t('auth.loginTitle')}</h1>
       <form onSubmit={submit} className="card space-y-4 p-5" noValidate>
         {err && <p className="err rounded-md border border-emergency p-3" role="alert">{err}</p>}
-        <Field label={t('common.email')} required>
-          {(a) => <input className="field" type="email" autoComplete="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} {...a} />}
+        <Field label={`${t('common.email')} / ${t('common.phone')}`} required>
+          {(a) => <input className="field" type="text" autoComplete="username" required value={f.identifier} onChange={(e) => setF({ ...f, identifier: e.target.value })} {...a} />}
         </Field>
         <Field label={t('common.password')} required>
           {(a) => <PasswordInput autoComplete="current-password" required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} {...a} />}
@@ -55,28 +55,30 @@ export function Login() {
 export function Register() {
   const { t } = useTranslation();
   const { user, register } = useAuth();
-  const nav = useNavigate();
   const [f, setF] = useState({ name: '', email: '', phone: '', password: '' });
   const [errs, setErrs] = useState({});
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const nav = useNavigate();
   if (user) return <Navigate to={homePath(user.role)} replace />;
 
   async function submit(e) {
     e.preventDefault();
+    const email = f.email.trim();
+    const phone = f.phone.trim();
     const local = {};
     if (f.name.trim().length < 2) local.name = t('errors.required');
-    if (!/^\S+@\S+\.\S+$/.test(f.email)) local.email = t('errors.required');
+    if (!/^\+?[\d\s-]{7,18}$/.test(phone)) local.phone = t('errors.required');          // phone is mandatory
+    if (email && !/^\S+@\S+\.\S+$/.test(email)) local.email = t('errors.required');     // email is optional
     if (f.password.length < 8 || !/[A-Za-z]/.test(f.password) || !/\d/.test(f.password)) local.password = t('auth.passwordHint');
     setErrs(local);
     if (Object.keys(local).length) return;
     setBusy(true); setErr('');
     try {
-      const u = await register({ ...f, phone: f.phone || undefined });
+      const u = await register({ name: f.name.trim(), email: email || undefined, phone, password: f.password });
       nav(homePath(u.role), { replace: true });
     } catch (e2) {
-      const fe = fieldErrors(e2);
-      setErrs(Object.fromEntries(Object.entries(fe).map(([k, v]) => [k, v])));
+      setErrs(fieldErrors(e2));
       setErr(errorMessage(e2));
     } finally { setBusy(false); }
   }
@@ -87,8 +89,8 @@ export function Register() {
       <form onSubmit={submit} className="card space-y-4 p-5" noValidate>
         {err && <p className="err rounded-md border border-emergency p-3" role="alert">{err}</p>}
         <Field label={t('auth.fullName')} required error={errs.name}>{(a) => <input className="field" autoComplete="name" value={f.name} onChange={set('name')} {...a} />}</Field>
-        <Field label={t('common.email')} required error={errs.email}>{(a) => <input className="field" type="email" autoComplete="email" value={f.email} onChange={set('email')} {...a} />}</Field>
-        <Field label={t('common.phone')} optional error={errs.phone}>{(a) => <input className="field" type="tel" autoComplete="tel" value={f.phone} onChange={set('phone')} {...a} />}</Field>
+        <Field label={t('common.phone')} required error={errs.phone}>{(a) => <input className="field" type="tel" autoComplete="tel" value={f.phone} onChange={set('phone')} {...a} />}</Field>
+        <Field label={t('common.email')} optional error={errs.email}>{(a) => <input className="field" type="email" autoComplete="email" value={f.email} onChange={set('email')} {...a} />}</Field>
         <Field label={t('common.password')} required help={t('auth.passwordHint')} error={errs.password}>
           {(a) => <PasswordInput autoComplete="new-password" value={f.password} onChange={set('password')} {...a} />}
         </Field>

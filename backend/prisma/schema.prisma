@@ -72,8 +72,8 @@ enum TeamType {
 model User {
   id                 String   @id @default(uuid())
   name               String
-  email              String   @unique
-  phone              String?
+  email              String?   @unique
+  phone              String?   @unique
   passwordHash       String
   role               Role     @default(RESIDENT)
   isActive           Boolean  @default(true)
